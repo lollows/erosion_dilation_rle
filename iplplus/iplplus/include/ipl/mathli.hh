@@ -18,6 +18,7 @@
 #include "ipl/config.hh"
 
 #include <cmath>
+#include <cstdlib>
 #include <numeric>
 #include <type_traits>
 #include <functional>
@@ -118,14 +119,15 @@ abs(UN32 n)
 inline N64
 abs(N64 n)
 {
-#if __GNUC__ == 3
-    return ::llabs(n);
-#elif __GNUC__ == 4
-    return std::abs(n);
-#elif defined(_MSC_VER)
+#if defined(_MSC_VER)
     return ::_abs64(n);
+#elif defined(__GNUC__) && __GNUC__ < 4
+    // very old g++ (3.x) had no std::abs overload for 64 bit integers
+    return ::llabs(n);
 #else
-#   error "Platform not supported"
+    // C++11 provides a std::abs overload for (long long) integers, which
+    // covers modern GCC (>= 4), Clang and every other conforming compiler.
+    return std::abs(n);
 #endif
 }
 inline UN64

@@ -19,6 +19,7 @@
 
 #include <boost/serialization/access.hpp>
 #include <boost/serialization/nvp.hpp>
+#include <boost/serialization/split_member.hpp>
 
 #include "ipl/sshape.hh"
 #include "ipl/point.hh"

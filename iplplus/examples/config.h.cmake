@@ -13,7 +13,7 @@
  ********************************************************************/
 
 #ifndef CONFIG_H
-#define CONIFG_H
+#define CONFIG_H
 
 #define cimg_debug ${CIMG_ENABLE_DEBUG}
 

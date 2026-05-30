@@ -38,18 +38,33 @@ if(CImg_FIND_QUIETLY)
 endif()
 
 # extract the version
-if(CIMG_INCLUDE_DIR)
-  file(READ ${CIMG_INCLUDE_DIR}/CImg.h
-    _cimg_Content
-    LIMIT 4000
-    )
-  string(REGEX REPLACE ".*#define cimg_version ([0-9]+).*" "\\1"
-    _version "${_cimg_Content}")
-  math(EXPR _major "${_version} / 100")
-  math(EXPR _minor "${_version} / 10 % 10")
-  math(EXPR _patch "${_version} % 10")
-  set(CIMG_VERSION "${_major}.${_minor}.${_patch}"
-    CACHE INTERNAL "version of cimg-library")
+if(CIMG_INCLUDE_DIR AND NOT CIMG_VERSION)
+  # CIMG_INCLUDE_DIR may be a list (the module appends the X11 include dir
+  # further down), so locate the directory that actually holds CImg.h first.
+  set(_cimg_header "")
+  foreach(_dir IN LISTS CIMG_INCLUDE_DIR)
+    if(EXISTS "${_dir}/CImg.h")
+      set(_cimg_header "${_dir}/CImg.h")
+      break()
+    endif()
+  endforeach()
+  # CImg stores its version as e.g. `#define cimg_version 377`. Scan the whole
+  # header with file(STRINGS) instead of reading a fixed-size prefix: in recent
+  # CImg releases the define sits well past the first few kB of the file, which
+  # made the old `file(READ ... LIMIT 4000)` approach fail to detect a version.
+  if(_cimg_header)
+    file(STRINGS "${_cimg_header}" _cimg_version_line
+      REGEX "#define[ \t]+cimg_version[ \t]+[0-9]+")
+    if(_cimg_version_line)
+      string(REGEX REPLACE ".*#define[ \t]+cimg_version[ \t]+([0-9]+).*" "\\1"
+        _version "${_cimg_version_line}")
+      math(EXPR _major "${_version} / 100")
+      math(EXPR _minor "${_version} / 10 % 10")
+      math(EXPR _patch "${_version} % 10")
+      set(CIMG_VERSION "${_major}.${_minor}.${_patch}"
+        CACHE INTERNAL "version of cimg-library")
+    endif()
+  endif()
 endif()
 
 # option for debug level

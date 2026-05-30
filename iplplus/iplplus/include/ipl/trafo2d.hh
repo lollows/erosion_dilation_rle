@@ -21,6 +21,7 @@
 #include <boost/array.hpp>
 #include <boost/serialization/access.hpp>
 #include <boost/serialization/nvp.hpp>
+#include <boost/serialization/split_member.hpp>
 
 #include "ipl/point.hh"
 #include "ipl/angle.hh"

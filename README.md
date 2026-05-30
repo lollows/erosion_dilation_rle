@@ -6,6 +6,46 @@ These algorithms are based on distance tables and hit/miss techniques and it was
 
 Experimental results show that runtime of these algorithms are a lot faster than the runtime of the OpenCV functions and other state of the art approaches. Please also note that a conversion of an input image X into a runlength image can be done in O(|X|).
 
+## Run in Google Colab
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/lollows/erosion_dilation_rle/blob/master/notebooks/erosion_dilation_rle_colab.ipynb)
+
+The fastest way to try the algorithms is the notebook
+[`notebooks/erosion_dilation_rle_colab.ipynb`](notebooks/erosion_dilation_rle_colab.ipynb).
+Click the badge above (or open the notebook in Colab), then run the cells top to
+bottom. The notebook installs the dependencies, builds the library with CMake
+and runs a small headless demo that displays the erosion / dilation / opening /
+closing of the bundled sample images inline.
+
+The notebook drives a dedicated headless example, `examples/colab_demo.cc`,
+which writes its result images through `PictImage::save()` and therefore needs
+neither an X11 display nor the interactive CImg board.
+
+## Building on a modern system
+
+The build configuration was modernised so the project compiles with current
+CMake (>= 3.10), GCC/Clang (C++14) and OpenCV (2.x / 3.x / 4.x). On a
+Debian/Ubuntu machine:
+
+```bash
+sudo apt-get install -y cmake g++ make libboost-all-dev libopencv-dev \
+    cimg-dev libpng-dev libjpeg-dev libtiff-dev libx11-dev zlib1g-dev
+
+# configure and build the headless demo (out-of-source build)
+cmake -S iplplus -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+cmake --build build -j"$(nproc)" --target colab_demo
+
+# run it: colab_demo [out_dir] [image] [se_size] [se_shape]
+mkdir -p out
+./build/bin/colab_demo out imgprc3.tif 12 square
+```
+
+Or simply use the helper script (optionally installing the dependencies):
+
+```bash
+scripts/build_colab.sh --deps --run
+```
+
 ## Included Files
 
 The zip-file contains the following files and projects:					
