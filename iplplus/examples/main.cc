@@ -136,8 +136,10 @@ Region transposeRegion(Region inputRegion) {
 
 int main()
 {
+#ifdef IPL_HAVE_LOG4CPLUS
 	log4cplus::BasicConfigurator::doConfigure();
 	iplLogger.setLogLevel(log4cplus::WARN_LOG_LEVEL);
+#endif
 
 
 	// 1: Converting example image

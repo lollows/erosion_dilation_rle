@@ -16,10 +16,30 @@
 #
 #**************************************************************
 
-project(iplplus)
-
 # cmake-Umgebung aufsetzen
-cmake_minimum_required(VERSION 2.8.3)
+cmake_minimum_required(VERSION 3.10)
+
+project(iplplus CXX C)
+
+# --- modern C++ standard -------------------------------------------------
+# The standard is kept at C++14 on purpose: the library still uses dynamic
+# exception specifications (`throw()`), which are an error under C++17 and
+# later. C++14 builds cleanly on every modern GCC/Clang.
+set(CMAKE_CXX_STANDARD 14)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+# `region.cc` includes <boost/bind.hpp>; recent Boost moved the placeholders
+# (_1, _2, ...) into boost::placeholders and otherwise emits warnings. Keep the
+# legacy global placeholders so the old code base keeps compiling.
+add_definitions(-DBOOST_BIND_GLOBAL_PLACEHOLDERS)
+
+# Use the classic FindBoost module on CMake >= 3.30, where the module-mode
+# lookup was removed from the default behaviour (policy CMP0167).
+if(POLICY CMP0167)
+  cmake_policy(SET CMP0167 OLD)
+endif()
+
 set(css_SOURCE_DIR ${PROJECT_SOURCE_DIR}/..)
 set(css_BINARY_DIR ${PROJECT_BINARY_DIR}/..)
 set(CMAKE_MODULE_PATH ${css_SOURCE_DIR}/CMakeModules)
@@ -55,9 +75,9 @@ endif()
 mark_as_advanced(BUILD_SHARED_LIBS)
 
 ### compiler spezifische dinger
-# gcc-warnings
+# gcc-warnings (the C++ standard is configured globally via CMAKE_CXX_STANDARD)
 if(CMAKE_COMPILER_IS_GNUCXX)
-  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++0x -W -Wall")
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -W -Wall")
   #-Wold-style-cast -Woverloaded-virtual -Weffc++
 endif()
 
@@ -221,7 +241,11 @@ if(OpenCV_VERSION VERSION_LESS "2.3")
  list(APPEND IPL_LIBRARIES "cxcore;cv")
  set(IPL_USE_OLD_CV TRUE)
 else()
-  list(APPEND IPL_LIBRARIES "opencv_core;opencv_imgproc;opencv_calib3d")
+  # OpenCV (>= 2.3, incl. the 3.x and 4.x series) ships a cmake package that
+  # exports the list of component libraries in OpenCV_LIBS. Use it directly
+  # instead of hard-coding library names, which keeps us portable across
+  # distributions and OpenCV major versions.
+  list(APPEND IPL_LIBRARIES ${OpenCV_LIBS})
   set(IPL_USE_OLD_CV FALSE)
 endif()
 

@@ -21,6 +21,7 @@
 #include <type_traits>
 #include <boost/serialization/access.hpp>
 #include <boost/serialization/nvp.hpp>
+#include <boost/serialization/split_member.hpp>
 
 #include "ipl/ipltypes.hh"
 #include "ipl/validable.hh"

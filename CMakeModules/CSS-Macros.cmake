@@ -16,33 +16,27 @@ include(CMakeParseArguments)
 
 # svn_revision(<dir> <prefix>)
 #
-# Determines  the subversion revision  number of  a svn  working copy  <dir> and
-# stores  it  under  <prefix>_SVN_REVISION.  If  <dir>  is not  a  wc  then  use
-# 'exported' like the svnversion tool does.
+# Historically this determined the Subversion revision of a working copy. The
+# project now lives in git, so the macro derives a short commit hash via git and
+# stores it under <prefix>_SVN_REVISION (the variable name is kept for backward
+# compatibility with the generated version header). If the directory is not a
+# git checkout, the revision falls back to "unknown" and the build continues.
 #
 macro(svn_revision dir prefix)
-  find_program(SVNVERSION_EXECUTABLE svnversion)
-  mark_as_advanced(SVNVERSION_EXECUTABLE)
-  if(SVNVERSION_EXECUTABLE)
-    # the subversion commands should be executed with the C locale, otherwise
-    # the message (which are parsed) may be translated, Alex
-    SET(_SVN_REVISION_SAVED_LC_ALL "$ENV{LC_ALL}")
-    SET(ENV{LC_ALL} C)
+  find_package(Git QUIET)
+  set(${prefix}_SVN_REVISION "")
+  if(GIT_FOUND)
     execute_process(
-      COMMAND ${SVNVERSION_EXECUTABLE} -n
+      COMMAND ${GIT_EXECUTABLE} rev-parse --short HEAD
       WORKING_DIRECTORY ${dir}
       OUTPUT_VARIABLE ${prefix}_SVN_REVISION
       OUTPUT_STRIP_TRAILING_WHITESPACE
+      ERROR_QUIET
       )
-    # restore the previous LC_ALL
-    SET(ENV{LC_ALL} ${_SVN_REVISION_SAVED_LC_ALL})
-    if(${prefix}_SVN_REVISION MATCHES ":")
-      message(FATAL_ERROR
-        "workdir (rev=${${prefix}_SVN_REVISION}}) not up to date, run 'svn update' first"
-        )
-    endif()
-  else()
-    message(STATUS "svnversion not found")
+  endif()
+  if(NOT ${prefix}_SVN_REVISION)
+    set(${prefix}_SVN_REVISION "unknown")
+    message(STATUS "no git revision found, using '${${prefix}_SVN_REVISION}'")
   endif()
 endmacro()
 
@@ -206,7 +200,7 @@ function(css_swigpython_installdir outvar)
     message(SEND_ERROR "can't determine python-module installdir")
   endif()
   execute_process(COMMAND
-    ${PYTHON_EXECUTABLE} -c "from distutils import sysconfig; print sysconfig.get_python_lib(1,0)"
+    ${PYTHON_EXECUTABLE} -c "from distutils import sysconfig; print(sysconfig.get_python_lib(1,0))"
     OUTPUT_VARIABLE _out
     OUTPUT_STRIP_TRAILING_WHITESPACE
     RESULT_VARIABLE _res
